@@ -127,7 +127,10 @@ nav a{padding:12px;border-radius:10px;background:var(--soft);text-decoration:non
 .prayer h3{font-size:16px;margin:-6px 0 12px;color:var(--acc)}
 .prayer ol{margin:0;padding-left:22px}.prayer li{margin:0 0 10px}
 /* about */
-.about-meta{display:inline-block;margin:0 0 12px;padding:4px 11px;border-radius:999px;background:var(--soft);color:var(--teal2);font-size:13px;font-weight:700}
+.about-brand{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:14px 16px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.about-logo{width:52px;height:52px;object-fit:contain;flex:none}
+.about-brand b{display:block;font-size:17px;font-weight:800;color:var(--ink);line-height:1.25}
+.about-brand small{display:block;margin-top:2px;color:var(--teal2);font-size:13px;font-weight:700}
 .pastor{display:flex;gap:16px;align-items:center;margin:20px 0;padding:18px 16px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
 .pastor-info{flex:1;min-width:0}
 .pastor-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
@@ -138,19 +141,26 @@ nav a{padding:12px;border-radius:10px;background:var(--soft);text-decoration:non
 .pastor b{font-size:20px;line-height:1.2}
 .pastor i{font:400 21px/1 'Nanum Pen Script';color:var(--mute);font-style:normal}
 .pastor-bio{margin:0 0 9px;font-size:13.5px;line-height:1.5;color:var(--ink)}
-.pastor-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--teal2);font-size:12px;font-weight:700}
+.pastor-badges{display:flex;flex-wrap:wrap;gap:6px}
+.pastor-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--teal2);font-size:12px;font-weight:700}
 .people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 20px}
 .people div{padding:10px;border:1px solid var(--line);border-radius:12px;text-align:center;display:flex;flex-direction:column}
 .gal{display:grid;gap:14px}
 figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:14px}
 figcaption{font-size:13.5px;color:var(--mute);padding-top:6px}
-.pt{padding:12px 0;border-bottom:1px solid var(--line)}.pt p{margin:2px 0 0;font-weight:500}
+.mission{position:relative;overflow:hidden;border-top:1px solid var(--line)}
+.mission::before{content:"";position:absolute;inset:0;background:url(img/world_map.svg) center 55%/cover no-repeat;pointer-events:none;opacity:.95}
+.mission>*{position:relative}
+.pt{padding:12px 0;border-bottom:1px solid var(--line)}.pt:last-child{border-bottom:0}.pt p{margin:2px 0 0;font-weight:500}
 /* giving */
 .acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px;border-radius:16px;border:1.5px solid var(--teal2)}
 .acct b{font-size:20px;font-variant-numeric:tabular-nums}
 .acct .btn{background:var(--teal);color:#fff}
 /* map */
-.loc{background:var(--teal);color:#fff}.loc h2{color:#bfe6ea}
+.loc{position:relative;overflow:hidden;background:var(--teal);color:#fff}.loc h2{color:#bfe6ea}
+.loc .sec-head{margin-bottom:16px}.loc .loc-sub{color:#cfe7ea;font-size:13px;font-weight:500}
+.loc-mark{position:absolute;right:-14px;bottom:14px;width:140px;height:140px;opacity:.08;pointer-events:none;color:#fff}
+.loc>*:not(.loc-mark){position:relative}
 .loc dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
 .loc dt{color:#bfe6ea;font-size:14px;padding-top:2px}.loc dd{margin:0;font-weight:500}
 footer{padding:26px 20px 42px;font-size:13.5px;color:var(--mute);text-align:center}
@@ -232,7 +242,14 @@ mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;bac
 
 <section id="about">
   <h2>교회 소개</h2>
-  <div class="about-meta">예수교대한성결교회 · 1965년 6월 13일 설립</div>
+  <div class="about-brand">
+    <img class="about-logo logo-l" src="img/logo_mark.png" alt="진주동부성결교회 로고" width="52" height="52">
+    <img class="about-logo logo-d" src="img/logo_mark_dark.png" alt="진주동부성결교회 로고" width="52" height="52">
+    <div>
+      <b>진주동부성결교회</b>
+      <small>예수교대한성결교회 · 1965년 6월 13일 설립</small>
+    </div>
+  </div>
   <p>1965년 6월 13일 설립된 예수교대한성결교회 진주동부성결교회는 복음과 은혜로 하나 되는 생명이 넘치는 공동체입니다.</p><p>말씀과 기도, 섬김과 양육으로 사람을 살리고, 세우고, 보내며 건강한 다음세대를 세워갑니다.</p>
   <div class="pastor">
     <img class="ph" src="img/pastor.jpg" alt="담임목사 안 현">
@@ -240,14 +257,14 @@ mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;bac
       <small>담임목사</small>
       <div class="pastor-name"><b>안 현</b><i>Ahn Hyun</i></div>
       <p class="pastor-bio">말씀이 삶이 되고, 하나님의 은혜가 일상이 되는 공동체를 함께 세워갑니다.</p>
-      <span class="pastor-badge">📻 창원극동방송 ‘찬양여행’ 진행</span>
+      <div class="pastor-badges"><span class="pastor-badge">📻 창원극동방송 ‘찬양여행’ 진행</span><span class="pastor-badge">🎙 극동방송 주중 방송설교</span></div>
     </div>
   </div>
   <div class="people"><div><small>은퇴목사</small><b>황선조</b></div><div><small>시무장로</small><b>강명철</b></div></div>
   <div class="gal"><figure><img src="img/group.jpg" alt="함께 웃고 동행하는 진주동부성결교회 성도들" loading="lazy"><figcaption>함께 웃고 동행하는 진주동부성결교회 성도들</figcaption></figure><figure><img src="img/fellowship.jpg" alt="예배 후 함께 나누는 식탁 교제" loading="lazy"><figcaption>예배 후 함께 나누는 식탁 교제</figcaption></figure><figure><img src="img/church_exterior_2.jpg" alt="진주 옥봉동에 자리한 진주동부성결교회 전경" loading="lazy"><figcaption>진주 옥봉동에 자리한 진주동부성결교회 전경</figcaption></figure></div>
 </section>
 
-<section id="mission" style="padding-top:0">
+<section class="mission" id="mission">
   <h2>방송과 선교로 함께</h2>
   <div class='pt'><small>협력 교회(단체)</small><p>창원극동방송 · YWAM 진주지부</p></div><div class='pt'><small>후원 선교사(단체)</small><p>이진보 선교사(A국) · 김종규 선교사(일본, 가고시마)</p></div><div class='pt'><small>방송선교(안현 목사)</small><p>창원극동방송 “찬양여행” 진행(92.5MHz) <br>· 매주 월~목 오후 1시 진행<br>· 주중 방송설교 매주 금요일 오후 1시 50분</p></div>
 </section>
@@ -264,7 +281,11 @@ mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;bac
 </section>
 
 <section class="loc" id="location">
-  <h2>오시는 길</h2>
+  <svg class="loc-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/></svg>
+  <div class="sec-head">
+    <h2>오시는 길</h2>
+    <small class="loc-sub">진주시 옥봉동 · 터미널 5분</small>
+  </div>
   <dl>
     <dt>주소</dt><dd id="addr">경남 진주시 진양호로614번길 12 (옥봉동)</dd>
     <dt>전화</dt><dd><a href="tel:055-746-0691">055-746-0691</a> · 팩스 055-745-5438</dd>
