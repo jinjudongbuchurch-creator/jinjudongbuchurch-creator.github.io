@@ -23,11 +23,15 @@
   --page-bg:#dfe9ea;--bg:#ffffff;--hdr:rgba(255,255,255,.94);--soft:#eef6f6;
   --ink:#17282b;--mute:#566b6e;--teal:#0f4c55;--teal2:#1f7380;
   --acc:#e8742c;--acc-soft:#fef2ea;--line:#d6e4e5;
+  --map-ocean:#e6f2f4;--map-land:#bdd8dd;--map-coast:#4c8994;--map-border:#ffffff;
+  --map-grid:rgba(31,115,128,.16);--map-region:#356972;--map-city:#143f47;
 }
 @media(prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     --page-bg:#081416;--bg:#0d1f22;--hdr:rgba(13,31,34,.94);--soft:#132b2f;
     --ink:#e8f1f1;--mute:#a7bcbe;--teal2:#5fb3bd;--acc-soft:#2b1e16;--line:#23424a;
+    --map-ocean:#112b31;--map-land:#245560;--map-coast:#6ec0cc;--map-border:#0c2025;
+    --map-grid:rgba(140,210,220,.16);--map-region:#8bc6cf;--map-city:#dcf2f5;
   }
   :root:not([data-theme=light]) .logo-l{display:none}
   :root:not([data-theme=light]) .logo-d{display:block}
@@ -35,6 +39,8 @@
 :root[data-theme=dark]{
   --page-bg:#081416;--bg:#0d1f22;--hdr:rgba(13,31,34,.94);--soft:#132b2f;
   --ink:#e8f1f1;--mute:#a7bcbe;--teal2:#5fb3bd;--acc-soft:#2b1e16;--line:#23424a;
+  --map-ocean:#112b31;--map-land:#245560;--map-coast:#6ec0cc;--map-border:#0c2025;
+  --map-grid:rgba(140,210,220,.16);--map-region:#8bc6cf;--map-city:#dcf2f5;
 }
 :root[data-theme=dark] .logo-l{display:none}
 :root[data-theme=dark] .logo-d{display:block}
@@ -149,9 +155,25 @@ nav a{padding:12px;border-radius:10px;background:var(--soft);text-decoration:non
 .gal{display:grid;gap:14px}
 figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:14px}
 figcaption{font-size:13.5px;color:var(--mute);padding-top:6px}
-.mission{position:relative;overflow:hidden;border-top:1px solid var(--line)}
-.mission::before{content:"";position:absolute;inset:0;background:url(img/world_map.svg) center 55%/cover no-repeat;pointer-events:none;opacity:.95}
-.mission>*{position:relative}
+.mission{border-top:1px solid var(--line)}
+.mission-map{margin:0 0 16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--map-ocean)}
+.mission-world-svg{display:block;width:100%;height:auto}
+.mission-world-svg .m-ocean{fill:var(--map-ocean)}
+.mission-world-svg .m-grid line{stroke:var(--map-grid);stroke-width:.8;stroke-dasharray:3 4}
+.mission-world-svg .m-land path{fill:var(--map-land);stroke:var(--map-coast);stroke-width:.9;stroke-linejoin:round}
+.mission-world-svg .m-border path{fill:none;stroke:var(--map-border);stroke-width:1.1;stroke-dasharray:3 2;opacity:.92}
+.mission-world-svg .m-region{fill:var(--map-region);font:700 12px/1 'Noto Sans KR',sans-serif;letter-spacing:.06em;opacity:.82}
+.mission-world-svg .m-city-dot{fill:var(--map-city);opacity:.85}
+.mission-world-svg .m-city{fill:var(--map-city);font:600 11px/1 'Noto Sans KR',sans-serif}
+.mission-world-svg .m-arc path{fill:none;stroke:var(--acc);stroke-width:2.1;stroke-dasharray:5 4;stroke-linecap:round}
+.mission-world-svg .m-pin,.mission-world-svg .m-pin-home{fill:var(--acc);stroke:#fff;stroke-width:1.6}
+.mission-world-svg .m-halo{fill:none;stroke:var(--acc);stroke-width:1.5;opacity:.55}
+.mission-world-svg .m-pin-lbl{fill:var(--acc);font:800 13px/1 'Noto Sans KR',sans-serif;paint-order:stroke;stroke:var(--map-ocean);stroke-width:3.5px;stroke-linejoin:round}
+.mission-world-svg .m-pin-lbl.home{font-size:14px}
+.map-legend{display:flex;flex-wrap:wrap;gap:12px;padding:8px 12px;background:var(--soft);border-top:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
+.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.map-legend .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block}
+.map-legend .dot.home{width:10px;height:10px;box-shadow:0 0 0 2px rgba(232,116,44,.28)}
 .pt{padding:12px 0;border-bottom:1px solid var(--line)}.pt:last-child{border-bottom:0}.pt p{margin:2px 0 0;font-weight:500}
 /* giving */
 .acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px;border-radius:16px;border:1.5px solid var(--teal2)}
@@ -162,7 +184,7 @@ figcaption{font-size:13.5px;color:var(--mute);padding-top:6px}
 .loc .sec-head{margin-bottom:16px}.loc .loc-sub{color:#cfe7ea;font-size:13px;font-weight:500}
 .loc-mark{position:absolute;right:-14px;bottom:14px;width:140px;height:140px;opacity:.08;pointer-events:none;color:#fff}
 .loc>*:not(.loc-mark){position:relative}
-.map-box{margin:0 0 16px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.map-box{margin:0 0 16px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.28);background:#e6f2f4;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .map-box iframe{display:block;width:100%;height:210px;border:0}
 .loc dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
 .loc dt{color:#bfe6ea;font-size:14px;padding-top:2px}.loc dd{margin:0;font-weight:500}
@@ -269,6 +291,112 @@ mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;bac
 
 <section class="mission" id="mission">
   <h2>방송과 선교로 함께</h2>
+  <div class="mission-map"><svg class="mission-world-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="진주동부성결교회 방송과 선교 세계지도">
+  <rect width="800" height="420" class="m-ocean"/>
+  <g class="m-grid">
+    <line x1="0" y1="330.0" x2="800" y2="330.0"/>
+    <line x1="0" y1="240.0" x2="800" y2="240.0"/>
+    <line x1="0" y1="150.0" x2="800" y2="150.0"/>
+    <line x1="0" y1="60.0" x2="800" y2="60.0"/>
+    <line x1="604.4" y1="0" x2="604.4" y2="420"/>
+    <line x1="737.8" y1="0" x2="737.8" y2="420"/>
+    <line x1="71.1" y1="0" x2="71.1" y2="420"/>
+    <line x1="204.4" y1="0" x2="204.4" y2="420"/>
+    <line x1="337.8" y1="0" x2="337.8" y2="420"/>
+    <line x1="471.1" y1="0" x2="471.1" y2="420"/>
+  </g>
+  <g class="m-land">
+    <path d="M51.1,129.0 L51.1,111.0 L66.7,111.0 L75.6,93.0 L82.2,84.0 L88.9,78.0 L93.3,66.0 L82.2,57.0 L104.4,33.0 L133.3,27.0 L164.4,39.0 L200.0,33.0 L226.7,21.0 L304.4,9.0 L371.1,24.0 L437.8,39.0 L453.3,48.0 L440.0,63.0 L422.2,84.0 L386.7,78.0 L375.6,102.0 L362.2,114.0 L358.9,135.0 L351.6,135.6 L351.6,126.6 L346.7,120.0 L340.0,120.0 L333.3,123.0 L342.2,129.0 L337.8,138.0 L342.2,147.0 L335.6,165.0 L324.4,174.0 L311.1,177.0 L313.3,204.0 L302.2,210.0 L300.0,236.1 L293.3,222.0 L288.9,192.0 L275.6,177.0 L266.7,174.0 L248.9,198.0 L242.2,216.0 L231.1,177.0 L220.0,165.0 L195.6,162.0 L182.2,153.0 L202.2,174.0 L186.7,192.0 L168.9,201.0 L148.9,156.0 L142.2,147.0 L151.1,132.0 L131.1,129.0 L122.2,126.0 L111.1,120.0 L102.2,117.0 L97.8,105.0 L88.9,108.0 L77.8,114.0 L60.0,132.0 Z"/>
+    <path d="M359.6,146.4 L363.6,145.8 L364.0,139.5 L360.0,138.9 Z"/>
+    <path d="M362.7,138.0 L372.2,139.5 L381.8,134.4 L385.6,126.0 L384.9,116.1 L382.2,117.6 L375.1,128.4 L366.7,133.8 Z"/>
+    <path d="M382.7,114.0 L392.9,111.0 L394.4,107.4 L386.2,104.1 L382.7,110.4 Z"/>
+    <path d="M338.2,174.0 L341.8,164.4 L340.0,164.7 L338.0,170.4 Z"/>
+    <path d="M58.9,89.4 L74.4,86.4 L71.1,74.4 L63.3,64.5 L58.9,70.5 L60.4,82.5 Z"/>
+    <path d="M48.9,84.6 L57.3,83.4 L57.8,75.6 L50.0,76.5 Z"/>
+    <path d="M17.8,48.0 L40.0,48.0 L37.8,40.5 L20.0,42.0 Z"/>
+    <path d="M33.3,195.0 L42.2,156.0 L57.8,135.0 L93.3,129.0 L104.4,144.0 L126.7,144.0 L144.4,147.0 L155.6,177.0 L166.7,204.0 L184.4,207.0 L162.2,246.0 L160.0,285.0 L144.4,318.0 L128.9,342.0 L111.1,342.0 L102.2,309.0 L97.8,258.0 L91.1,228.0 L75.6,222.0 L53.3,225.0 L35.6,207.0 Z"/>
+    <path d="M168.9,315.0 L175.6,315.0 L182.2,282.0 L177.8,276.0 L168.9,297.0 Z"/>
+    <path d="M248.4,211.5 L252.9,218.4 L250.0,222.0 L248.4,217.5 Z"/>
+    <path d="M283.3,223.5 L305.6,257.4 L302.2,258.0 L282.7,229.5 Z"/>
+    <path d="M306.7,258.6 L325.6,264.6 L324.9,261.0 L307.8,257.4 Z"/>
+    <path d="M313.8,235.5 L332.2,220.5 L334.4,237.0 L328.9,250.5 L316.0,249.0 Z"/>
+    <path d="M335.6,237.0 L348.9,235.5 L342.2,253.5 L335.6,252.0 Z"/>
+    <path d="M362.2,244.5 L384.4,247.5 L404.4,270.0 L388.9,267.0 L371.1,255.0 Z"/>
+    <path d="M337.8,184.8 L343.3,185.4 L346.7,201.0 L351.6,218.4 L342.2,219.6 L337.8,198.0 Z"/>
+    <path d="M324.4,306.0 L342.2,291.0 L362.2,276.0 L373.3,276.0 L386.7,273.0 L402.2,300.0 L412.2,324.0 L404.4,351.0 L384.4,354.0 L362.2,336.0 L326.7,342.0 L322.2,318.0 Z"/>
+    <path d="M393.3,363.0 L400.0,363.0 L397.8,370.5 L393.3,369.0 Z"/>
+    <path d="M455.6,345.0 L466.7,352.5 L460.0,364.5 L455.6,357.0 Z"/>
+    <path d="M455.6,364.5 L444.4,378.6 L441.1,376.5 L451.1,363.6 Z"/>
+    <path d="M502.2,45.0 L524.4,27.0 L571.1,33.0 L626.7,33.0 L682.2,36.0 L726.7,54.0 L748.9,84.0 L724.4,108.0 L704.4,135.0 L691.1,165.0 L684.4,150.0 L655.6,162.0 L671.1,177.0 L686.7,210.0 L697.8,216.0 L682.2,210.0 L637.8,180.0 L617.8,147.0 L600.0,126.0 L593.3,93.0 L564.4,63.0 L533.3,60.0 L511.1,75.0 Z"/>
+    <path d="M755.6,60.0 L777.8,60.0 L797.8,36.0 L797.8,12.0 L748.9,6.0 L742.2,36.0 Z"/>
+    <path d="M682.2,174.0 L706.7,180.0 L704.4,175.5 L684.4,171.0 Z"/>
+    <path d="M697.8,213.0 L711.1,204.0 L737.8,216.0 L760.0,237.0 L793.3,258.0 L786.7,294.0 L764.4,318.0 L742.2,354.0 L720.0,402.0 L706.7,396.0 L711.1,345.0 L713.3,294.0 L691.1,255.0 Z"/>
+  </g>
+  <g class="m-border">
+    <path d="M351.6,126.3 L356.4,124.2"/>
+    <path d="M347.1,120.3 L353.3,115.8 L355.8,114.0 L361.3,112.8"/>
+    <path d="M361.3,112.8 L370.7,94.8 L340.0,80.1 L331.1,91.5"/>
+    <path d="M331.1,91.5 L326.7,105.0 L304.4,114.0 L284.4,111.0 L266.7,93.0"/>
+    <path d="M266.7,93.0 L293.3,85.5 L331.1,91.5"/>
+    <path d="M266.7,93.0 L253.3,99.0 L248.9,113.4 L235.6,121.5 L237.8,129.0"/>
+    <path d="M237.8,129.0 L246.7,144.0 L266.7,157.5 L287.8,156.0"/>
+    <path d="M287.8,156.0 L294.4,175.5 L311.1,175.5"/>
+    <path d="M266.7,93.0 L244.4,79.5 L215.6,75.0 L184.4,87.0 L175.6,100.5"/>
+    <path d="M175.6,100.5 L188.9,114.0 L206.7,115.5 L222.2,117.0 L235.6,111.0 L248.9,113.4"/>
+    <path d="M188.9,114.0 L206.7,130.5 L228.9,129.0 L237.8,129.0"/>
+    <path d="M175.6,100.5 L160.0,99.0 L151.1,87.0 L140.0,72.0 L133.3,60.0 L135.6,33.0"/>
+    <path d="M66.7,110.4 L77.8,112.5"/>
+    <path d="M76.7,87.0 L87.8,93.0 L86.7,102.0 L87.8,108.6"/>
+    <path d="M102.7,78.0 L104.0,87.0 L98.2,93.0 L101.1,97.5"/>
+    <path d="M122.2,78.0 L124.4,90.0 L121.1,93.0"/>
+    <path d="M95.6,63.0 L106.7,42.0 L115.6,33.0"/>
+    <path d="M115.6,33.0 L124.4,42.0"/>
+    <path d="M220.0,165.0 L228.9,150.0 L237.8,129.0"/>
+    <path d="M207.8,164.4 L206.7,135.0"/>
+    <path d="M170.0,121.5 L178.9,150.0"/>
+    <path d="M151.1,129.6 L170.0,128.4"/>
+    <path d="M148.9,151.5 L176.7,150.6"/>
+    <path d="M267.8,174.0 L275.6,165.0 L276.7,175.5"/>
+    <path d="M287.8,156.0 L290.0,192.0"/>
+    <path d="M294.4,175.5 L305.6,196.5 L303.3,208.5"/>
+    <path d="M126.7,145.5 L126.7,174.0 L152.9,174.0"/>
+    <path d="M93.3,141.0 L97.8,169.5 L126.7,174.0"/>
+    <path d="M52.2,157.5 L97.8,169.5"/>
+    <path d="M102.2,201.0 L124.4,195.0 L146.7,211.5 L162.2,228.0"/>
+    <path d="M97.8,258.0 L124.4,273.0 L137.8,264.0 L161.1,271.5"/>
+    <path d="M108.9,325.5 L135.6,306.0 L144.0,320.4"/>
+    <path d="M593.3,93.0 L660.0,93.0 L686.7,112.5 L722.2,105.0"/>
+    <path d="M611.1,142.5 L634.4,144.6 L655.1,162.0"/>
+    <path d="M715.6,237.0 L737.8,225.0"/>
+    <path d="M715.6,270.0 L742.2,300.0 L752.2,340.5"/>
+    <path d="M715.6,294.0 L720.0,396.0"/>
+  </g>
+  <g>
+    <text x="297.8" y="54.0" text-anchor="middle" class="m-region">러시아</text><text x="300.0" y="135.0" text-anchor="middle" class="m-region">중국</text><text x="368.9" y="313.5" text-anchor="middle" class="m-region">호주</text><text x="115.6" y="225.0" text-anchor="middle" class="m-region">아프리카</text><text x="106.7" y="87.0" text-anchor="middle" class="m-region">유럽</text><text x="644.4" y="108.0" text-anchor="middle" class="m-region">북아메리카</text><text x="737.8" y="282.0" text-anchor="middle" class="m-region">남아메리카</text>
+  </g>
+  <g>
+    <circle cx="353.3" cy="127.2" r="2.2" class="m-city-dot"/><text x="348.3" y="120.2" text-anchor="end" class="m-city">서울</text><circle cx="381.6" cy="132.9" r="2.2" class="m-city-dot"/><text x="387.6" y="128.9" text-anchor="start" class="m-city">도쿄</text><circle cx="329.8" cy="120.3" r="2.2" class="m-city-dot"/><text x="323.8" y="114.3" text-anchor="end" class="m-city">베이징</text><circle cx="341.1" cy="146.4" r="2.2" class="m-city-dot"/><text x="335.1" y="156.4" text-anchor="end" class="m-city">상하이</text><circle cx="294.4" cy="198.9" r="2.2" class="m-city-dot"/><text x="289.4" y="209.9" text-anchor="end" class="m-city">방콕</text><circle cx="242.7" cy="154.2" r="2.2" class="m-city-dot"/><text x="237.7" y="165.2" text-anchor="end" class="m-city">뉴델리</text><circle cx="407.1" cy="341.7" r="2.2" class="m-city-dot"/><text x="413.1" y="345.7" text-anchor="start" class="m-city">시드니</text><circle cx="71.1" cy="85.5" r="2.2" class="m-city-dot"/><text x="76.1" y="80.5" text-anchor="start" class="m-city">런던</text><circle cx="140.4" cy="150.0" r="2.2" class="m-city-dot"/><text x="145.4" y="160.0" text-anchor="start" class="m-city">카이로</text><circle cx="706.7" cy="117.9" r="2.2" class="m-city-dot"/><text x="711.7" y="112.9" text-anchor="start" class="m-city">뉴욕</text><circle cx="767.6" cy="310.5" r="2.2" class="m-city-dot"/><text x="772.6" y="314.5" text-anchor="start" class="m-city">상파울루</text>
+  </g>
+  <!-- 선교 연결 호 -->
+  <g class="m-arc">
+    <path d="M355.8,134.5 Q296.3,75.6 236.9,111.6"/>
+    <path d="M355.8,134.5 Q380.5,149.8 361.2,145.2"/>
+  </g>
+  <!-- 선교 핀 -->
+  <g>
+    <circle cx="236.9" cy="111.6" r="4.5" class="m-pin"/>
+    <circle cx="236.9" cy="111.6" r="9" class="m-halo"/>
+    <text x="236.9" y="99.6" text-anchor="middle" class="m-pin-lbl">A국</text>
+
+    <circle cx="361.2" cy="145.2" r="4.5" class="m-pin"/>
+    <circle cx="361.2" cy="145.2" r="9" class="m-halo"/>
+    <text x="372.2" y="157.2" text-anchor="start" class="m-pin-lbl">가고시마</text>
+
+    <circle cx="355.8" cy="134.5" r="5.5" class="m-pin-home"/>
+    <circle cx="355.8" cy="134.5" r="11" class="m-halo"/>
+    <text x="365.8" y="124.5" text-anchor="start" class="m-pin-lbl home">진주</text>
+  </g>
+</svg><div class="map-legend"><span><i class="dot home"></i>진주동부성결교회</span><span><i class="dot"></i>후원 선교지 (A국 · 일본 가고시마)</span></div></div>
   <div class='pt'><small>협력 교회(단체)</small><p>창원극동방송 · YWAM 진주지부</p></div><div class='pt'><small>후원 선교사(단체)</small><p>이진보 선교사(A국) · 김종규 선교사(일본, 가고시마)</p></div><div class='pt'><small>방송선교(안현 목사)</small><p>창원극동방송 “찬양여행” 진행(92.5MHz) <br>· 매주 월~목 오후 1시 진행<br>· 주중 방송설교 매주 금요일 오후 1시 50분</p></div>
 </section>
 
