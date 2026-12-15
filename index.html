@@ -55,8 +55,9 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px
 header .logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex:1}
 .logo-img{width:40px;height:40px;object-fit:contain;flex:none}
 .logo-d{display:none}
-header .logo span{display:flex;flex-direction:column;line-height:1.15}
-header b{font-weight:800;font-size:17px}header small{font-size:11px}
+header .logo span{display:flex;flex-direction:column;line-height:1.2}
+header .hdr-slogan{font-size:11px;font-weight:700;color:var(--acc);letter-spacing:-.02em}
+header b{font-weight:800;font-size:17px;color:var(--ink)}
 .menu{width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}
 nav{display:none;position:sticky;top:65px;z-index:19;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 12px 12px;grid-template-columns:1fr 1fr;gap:6px}
 nav.open{display:grid}
@@ -161,6 +162,8 @@ figcaption{font-size:13.5px;color:var(--mute);padding-top:6px}
 .loc .sec-head{margin-bottom:16px}.loc .loc-sub{color:#cfe7ea;font-size:13px;font-weight:500}
 .loc-mark{position:absolute;right:-14px;bottom:14px;width:140px;height:140px;opacity:.08;pointer-events:none;color:#fff}
 .loc>*:not(.loc-mark){position:relative}
+.map-box{margin:0 0 16px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.map-box iframe{display:block;width:100%;height:210px;border:0}
 .loc dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
 .loc dt{color:#bfe6ea;font-size:14px;padding-top:2px}.loc dd{margin:0;font-weight:500}
 footer{padding:26px 20px 42px;font-size:13.5px;color:var(--mute);text-align:center}
@@ -180,7 +183,7 @@ mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;bac
   <a class="logo" href="#top" aria-label="맨 위로">
     <img class="logo-img logo-l" src="img/logo_mark.png" alt="진주동부성결교회 로고" width="40" height="40">
     <img class="logo-img logo-d" src="img/logo_mark_dark.png" alt="진주동부성결교회 로고" width="40" height="40">
-    <span><b>진주동부성결교회</b><small>Jinju Dongbu Holiness Church</small></span>
+    <span><small class="hdr-slogan">사람을 살리고, 세우고 보내는</small><b>진주동부성결교회</b></span>
   </a>
   <button class="menu" id="mb" aria-expanded="false" aria-controls="nv" aria-label="메뉴">☰</button>
 </header>
@@ -292,6 +295,9 @@ mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;bac
     <dt>버스</dt><dd>시내버스 이용 · 시외버스터미널에서 5분</dd>
     <dt>주차</dt><dd>교회 주차장 이용</dd>
   </dl>
+  <div class="map-box">
+    <iframe src="https://maps.google.com/maps?q=%EC%A7%84%EC%A3%BC%EB%8F%99%EB%B6%80%EC%84%B1%EA%B2%B0%EA%B5%90%ED%9A%8C%20%EC%A7%84%EC%A3%BC%EC%8B%9C%20%EC%A7%84%EC%96%91%ED%98%B8%EB%A1%9C614%EB%B2%88%EA%B8%B8%2012&amp;hl=ko&amp;z=16&amp;output=embed" title="진주동부성결교회 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
   <div class="btns">
     <a class="btn" href="https://map.naver.com/p/search/%EC%A7%84%EC%A3%BC%EC%8B%9C%20%EC%A7%84%EC%96%91%ED%98%B8%EB%A1%9C614%EB%B2%88%EA%B8%B8%2012" target="_blank" rel="noopener noreferrer">네이버 지도</a>
     <a class="btn" href="https://map.kakao.com/link/search/%EC%A7%84%EC%A3%BC%EC%8B%9C%20%EC%A7%84%EC%96%91%ED%98%B8%EB%A1%9C614%EB%B2%88%EA%B8%B8%2012" target="_blank" rel="noopener noreferrer">카카오맵</a>
