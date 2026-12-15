@@ -1,0 +1,32 @@
+name: Refresh YouTube QT and Shorts
+
+on:
+  schedule:
+    # 매일 한국시간(KST) 오전 6:15 = UTC 전날 21:15
+    - cron: '15 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site repository
+        uses: actions/checkout@v4
+
+      - name: Refresh latest sermon, QT, and Shorts links
+        run: python3 .github/scripts/refresh_youtube.py index.html
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet index.html; then
+            echo "No YouTube updates."
+            exit 0
+          fi
+          git config user.name "진주동부성결교회 자동갱신"
+          git config user.email "jinjudongbuchurch-creator@users.noreply.github.com"
+          git add index.html
+          git commit -m "chore: daily YouTube QT & Shorts refresh"
+          git push
