@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mokyang-gyojeok-v2';
+const CACHE_NAME = 'mokyang-gyojeok-v3';
 const ASSETS = [
   './',
   './index.html',

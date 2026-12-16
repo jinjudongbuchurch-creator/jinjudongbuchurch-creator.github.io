@@ -53,6 +53,18 @@
           </div>
         </div>
 
+        <!-- 새 기도·심방 소식 배너 (상대방이 새로 올렸을 때만 표시) -->
+        <div id="newActivityBanner" class="news-banner hidden">
+          <div class="news-banner-left" id="btnNewsBannerGo">
+            <span class="news-banner-icon">🔔</span>
+            <div class="news-banner-body">
+              <strong id="newsBannerTitle">새 소식이 있습니다</strong>
+              <span id="newsBannerSub">눌러서 새로 올라온 기도·심방 기록 보기</span>
+            </div>
+          </div>
+          <button id="btnDismissNews" class="btn-mini ghost" type="button">확인</button>
+        </div>
+
         <!-- 상단 요약 KPI 3카드 -->
         <div class="kpi-grid">
           <button class="kpi-card" type="button" data-go-tab="members">
@@ -186,8 +198,8 @@
       <section id="tab-care" class="tab-panel" aria-label="기도제목 및 심방 기록">
         <div class="sticky-controls">
           <div class="segment-control" role="tablist">
-            <button id="segCarePrayer" class="seg-btn active" type="button" data-care="prayer">🙏 기도제목</button>
-            <button id="segCareVisit" class="seg-btn" type="button" data-care="visit">🏡 심방·통화</button>
+            <button id="segCarePrayer" class="seg-btn active" type="button" data-care="prayer">🙏 기도제목 <span id="segPrayerBadge" class="inline-dot-badge hidden">0</span></button>
+            <button id="segCareVisit" class="seg-btn" type="button" data-care="visit">🏡 심방·통화 <span id="segVisitBadge" class="inline-dot-badge hidden">0</span></button>
           </div>
 
           <!-- 기도 서브 컨트롤 -->
@@ -217,10 +229,18 @@
         </div>
 
         <div id="carePrayerSection">
+          <div id="prayerNewBar" class="new-read-bar hidden">
+            <span id="prayerNewBarText">새 기도제목 0건</span>
+            <button id="btnMarkPrayersRead" class="btn-mini primary" type="button">모두 확인</button>
+          </div>
           <div id="prayerList" class="stack-list"></div>
         </div>
 
         <div id="careVisitSection" class="hidden">
+          <div id="visitNewBar" class="new-read-bar hidden">
+            <span id="visitNewBarText">새 심방 기록 0건</span>
+            <button id="btnMarkVisitsRead" class="btn-mini primary" type="button">모두 확인</button>
+          </div>
           <div id="staleVisitHint" class="stale-hint hidden"></div>
           <div id="visitList" class="stack-list"></div>
         </div>
@@ -242,7 +262,10 @@
         <span>출석</span>
       </button>
       <button class="nav-item" type="button" data-tab="care">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="navCareBadge" class="nav-badge hidden">0</span>
+        </span>
         <span>기도·심방</span>
       </button>
     </nav>

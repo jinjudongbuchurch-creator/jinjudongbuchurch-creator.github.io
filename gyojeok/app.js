@@ -5,6 +5,30 @@
   const STORAGE_DATA_KEY = 'mokyang_data_v1';
   const STORAGE_SB_KEY = 'mokyang_sb_config_v1';
   const STORAGE_PIN_KEY = 'mokyang_pin_v1';
+  const STORAGE_SEEN_PRAYER_KEY = 'mokyang_seen_prayer_at_v1';
+  const STORAGE_SEEN_VISIT_KEY = 'mokyang_seen_visit_at_v1';
+  const STORAGE_OWN_IDS_KEY = 'mokyang_own_ids_v1';
+  const ownCreatedIds = new Set(
+    (() => {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_OWN_IDS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    })()
+  );
+
+  function rememberOwnId(id) {
+    if (!id) return;
+    ownCreatedIds.add(id);
+    const trimmed = Array.from(ownCreatedIds).slice(-60);
+    try {
+      localStorage.setItem(STORAGE_OWN_IDS_KEY, JSON.stringify(trimmed));
+    } catch {
+      // ignore quota error
+    }
+  }
 
   const DEFAULT_CHURCH_NAME = '진주동부성결교회';
   const DEFAULT_SB_URL = 'https://sorzyvegurtytnkhttgp.supabase.co';
@@ -157,6 +181,113 @@
     return state.members
       .filter((m) => m.is_active !== false)
       .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  }
+
+  function getLatestTimestamp(items) {
+    let max = '';
+    for (const item of items) {
+      if (item && item.created_at && item.created_at > max) {
+        max = item.created_at;
+      }
+    }
+    return max || new Date().toISOString();
+  }
+
+  function ensureSeenTimestampsInitialized() {
+    if (!localStorage.getItem(STORAGE_SEEN_PRAYER_KEY)) {
+      localStorage.setItem(STORAGE_SEEN_PRAYER_KEY, getLatestTimestamp(state.prayers));
+    }
+    if (!localStorage.getItem(STORAGE_SEEN_VISIT_KEY)) {
+      localStorage.setItem(STORAGE_SEEN_VISIT_KEY, getLatestTimestamp(state.visitations));
+    }
+  }
+
+  function getUnreadPrayers() {
+    const seenAt = localStorage.getItem(STORAGE_SEEN_PRAYER_KEY);
+    if (!seenAt) return [];
+    return state.prayers.filter(
+      (p) => p.created_at && p.created_at > seenAt && !ownCreatedIds.has(p.id)
+    );
+  }
+
+  function getUnreadVisits() {
+    const seenAt = localStorage.getItem(STORAGE_SEEN_VISIT_KEY);
+    if (!seenAt) return [];
+    return state.visitations.filter(
+      (v) => v.created_at && v.created_at > seenAt && !ownCreatedIds.has(v.id)
+    );
+  }
+
+  function markPrayersSeen() {
+    const latest = getLatestTimestamp(state.prayers);
+    const nowIso = new Date().toISOString();
+    localStorage.setItem(STORAGE_SEEN_PRAYER_KEY, latest > nowIso ? latest : nowIso);
+    renderNewsBadges();
+    renderCare();
+  }
+
+  function markVisitsSeen() {
+    const latest = getLatestTimestamp(state.visitations);
+    const nowIso = new Date().toISOString();
+    localStorage.setItem(STORAGE_SEEN_VISIT_KEY, latest > nowIso ? latest : nowIso);
+    renderNewsBadges();
+    renderCare();
+  }
+
+  function markAllNewsSeen() {
+    markPrayersSeen();
+    markVisitsSeen();
+  }
+
+  function renderNewsBadges() {
+    const unreadP = getUnreadPrayers();
+    const unreadV = getUnreadVisits();
+    const total = unreadP.length + unreadV.length;
+
+    const navBadge = document.getElementById('navCareBadge');
+    if (navBadge) {
+      navBadge.textContent = total > 99 ? '99+' : String(total);
+      navBadge.classList.toggle('hidden', total === 0);
+    }
+
+    const segP = document.getElementById('segPrayerBadge');
+    if (segP) {
+      segP.textContent = String(unreadP.length);
+      segP.classList.toggle('hidden', unreadP.length === 0);
+    }
+
+    const segV = document.getElementById('segVisitBadge');
+    if (segV) {
+      segV.textContent = String(unreadV.length);
+      segV.classList.toggle('hidden', unreadV.length === 0);
+    }
+
+    const banner = document.getElementById('newActivityBanner');
+    if (banner) {
+      banner.classList.toggle('hidden', total === 0);
+      if (total > 0) {
+        const parts = [];
+        if (unreadP.length > 0) parts.push(`기도제목 ${unreadP.length}건`);
+        if (unreadV.length > 0) parts.push(`심방·통화 ${unreadV.length}건`);
+        document.getElementById('newsBannerTitle').textContent = `새 소식 · ${parts.join(' · ')}`;
+      }
+    }
+
+    const pBar = document.getElementById('prayerNewBar');
+    if (pBar) {
+      pBar.classList.toggle('hidden', unreadP.length === 0);
+      if (unreadP.length > 0) {
+        document.getElementById('prayerNewBarText').textContent = `🔔 새 기도제목 ${unreadP.length}건이 올라왔습니다`;
+      }
+    }
+
+    const vBar = document.getElementById('visitNewBar');
+    if (vBar) {
+      vBar.classList.toggle('hidden', unreadV.length === 0);
+      if (unreadV.length > 0) {
+        document.getElementById('visitNewBarText').textContent = `🔔 새 심방·통화 기록 ${unreadV.length}건이 올라왔습니다`;
+      }
+    }
   }
 
   let toastTimer = null;
@@ -403,6 +534,7 @@
       state.churchName = sRes.data.church_name;
     }
     state.isDemo = false;
+    ensureSeenTimestampsInitialized();
     renderAll();
   }
 
@@ -412,18 +544,33 @@
       state.supabase.removeChannel(state.realtimeChannel);
     }
     let debounce = null;
-    const triggerRefresh = () => {
+    const triggerRefresh = (noticeText) => {
       clearTimeout(debounce);
-      debounce = setTimeout(() => {
-        loadFromCloud().catch(() => {});
+      debounce = setTimeout(async () => {
+        try {
+          await loadFromCloud();
+          if (noticeText) showToast(noticeText);
+        } catch {
+          // ignore transient refresh failure
+        }
       }, 350);
     };
     state.realtimeChannel = state.supabase
       .channel('mokyang-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, triggerRefresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, triggerRefresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'prayers' }, triggerRefresh)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'visitations' }, triggerRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, () => triggerRefresh(''))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, () => triggerRefresh(''))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'prayers' }, (payload) => {
+        const id = payload && payload.new ? payload.new.id : '';
+        triggerRefresh(id && !ownCreatedIds.has(id) ? '🙏 새 기도제목이 올라왔습니다' : '');
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'prayers' }, () => triggerRefresh(''))
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'prayers' }, () => triggerRefresh(''))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'visitations' }, (payload) => {
+        const id = payload && payload.new ? payload.new.id : '';
+        triggerRefresh(id && !ownCreatedIds.has(id) ? '🏡 새 심방·통화 기록이 올라왔습니다' : '');
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'visitations' }, () => triggerRefresh(''))
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'visitations' }, () => triggerRefresh(''))
       .subscribe();
   }
 
@@ -511,6 +658,10 @@
 
   async function upsertPrayer(prayer) {
     const isEdit = state.prayers.some((p) => p.id === prayer.id);
+    if (!isEdit) {
+      rememberOwnId(prayer.id);
+      if (!prayer.created_at) prayer.created_at = new Date().toISOString();
+    }
     if (state.mode === 'cloud' && state.supabase) {
       const payload = { ...prayer, member_id: prayer.member_id || null };
       const { error } = await state.supabase.from('prayers').upsert(payload);
@@ -552,6 +703,10 @@
 
   async function upsertVisit(visit) {
     const isEdit = state.visitations.some((v) => v.id === visit.id);
+    if (!isEdit) {
+      rememberOwnId(visit.id);
+      if (!visit.created_at) visit.created_at = new Date().toISOString();
+    }
     if (state.mode === 'cloud' && state.supabase) {
       const { error } = await state.supabase.from('visitations').upsert(visit);
       if (error) { showToast(`저장 오류: ${error.message}`); return; }
@@ -971,6 +1126,7 @@
     document.getElementById('careVisitSection').classList.toggle('hidden', isPrayer);
 
     if (isPrayer) {
+      const unreadIds = new Set(getUnreadPrayers().map((p) => p.id));
       const list = state.prayers
         .filter((p) => state.prayerFilter === 'all' || p.status === state.prayerFilter)
         .sort((a, b) => (b.created_date || '').localeCompare(a.created_date || ''));
@@ -982,11 +1138,13 @@
         el.innerHTML = list.map((p) => {
           const m = p.member_id ? getMember(p.member_id) : null;
           const isAns = p.status === '응답됨';
+          const isNew = unreadIds.has(p.id);
           return `
-            <div class="care-card ${isAns ? 'answered' : ''}">
+            <div class="care-card ${isAns ? 'answered' : ''} ${isNew ? 'is-new' : ''}">
               <div class="care-card-top">
                 <div class="care-who" ${m ? `data-open-member="${m.id}"` : ''}>
                   <span>${esc(m ? `${m.name} ${m.role}` : '⛪ 교회 공동체')}</span>
+                  ${isNew ? `<span class="badge new-tag">NEW</span>` : ''}
                   <span class="badge ${isAns ? 'green' : 'amber'}">${isAns ? '✨ 응답됨' : '🙏 기도 중'}</span>
                 </div>
                 <span class="care-date">${esc(p.created_date)}</span>
@@ -1003,6 +1161,7 @@
         }).join('');
       }
     } else {
+      const unreadVisitIds = new Set(getUnreadVisits().map((v) => v.id));
       // Stale contact hint (>30 days without visitation)
       const today = todayStr();
       const stale = activeMembersSorted().filter((m) => {
@@ -1031,11 +1190,13 @@
       } else {
         el.innerHTML = list.map((v) => {
           const m = getMember(v.member_id);
+          const isNew = unreadVisitIds.has(v.id);
           return `
-            <div class="care-card">
+            <div class="care-card ${isNew ? 'is-new' : ''}">
               <div class="care-card-top">
                 <div class="care-who" data-open-member="${v.member_id}">
                   <span>${esc(m ? `${m.name} ${m.role}` : '성도')}</span>
+                  ${isNew ? `<span class="badge new-tag">NEW</span>` : ''}
                   <span class="badge blue">${esc(v.visit_type)}</span>
                 </div>
                 <span class="care-date">${esc(v.visit_date)}</span>
@@ -1180,6 +1341,7 @@
 
   function renderAll() {
     renderHeader();
+    renderNewsBadges();
     renderHome();
     renderMembers();
     renderAttendance();
@@ -1355,6 +1517,31 @@
     document.getElementById('btnOpenSettings').addEventListener('click', () => {
       renderSettingsState();
       openSheet('modalSettings');
+    });
+
+    // New Activity Banner & Read-All buttons
+    document.getElementById('btnNewsBannerGo').addEventListener('click', () => {
+      const unreadP = getUnreadPrayers().length;
+      const unreadV = getUnreadVisits().length;
+      state.careSubTab = unreadP > 0 ? 'prayer' : (unreadV > 0 ? 'visit' : 'prayer');
+      if (state.careSubTab === 'prayer') {
+        state.prayerFilter = '진행중';
+        document.querySelectorAll('#prayerFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.pfilter === '진행중'));
+      }
+      renderCare();
+      switchTab('care');
+    });
+    document.getElementById('btnDismissNews').addEventListener('click', () => {
+      markAllNewsSeen();
+      showToast('새 소식을 모두 확인했습니다');
+    });
+    document.getElementById('btnMarkPrayersRead').addEventListener('click', () => {
+      markPrayersSeen();
+      showToast('새 기도제목을 확인했습니다');
+    });
+    document.getElementById('btnMarkVisitsRead').addEventListener('click', () => {
+      markVisitsSeen();
+      showToast('새 심방 기록을 확인했습니다');
     });
     document.getElementById('syncStatusPill').addEventListener('click', () => {
       renderSettingsState();
@@ -1881,6 +2068,7 @@
   async function boot() {
     if (!IS_HOSTED) {
       loadLocal();
+      ensureSeenTimestampsInitialized();
     }
     bindEvents();
     renderAll();
