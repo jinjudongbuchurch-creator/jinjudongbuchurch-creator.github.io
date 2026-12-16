@@ -157,8 +157,11 @@ nav a{padding:12px;border-radius:10px;background:var(--soft);text-decoration:non
 .pastor-bio{margin:0 0 9px;font-size:13.5px;line-height:1.5;color:var(--ink)}
 .pastor-badges{display:flex;flex-wrap:wrap;gap:6px}
 .pastor-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--teal2);font-size:12px;font-weight:700}
-.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 20px}
-.people div{padding:10px;border:1px solid var(--line);border-radius:12px;text-align:center;display:flex;flex-direction:column}
+.people{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin:-4px 0 18px;padding:6px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.people span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.people small{font-size:11.5px;color:var(--mute)}
+.people b{font-size:12.5px;font-weight:600;color:var(--ink)}
+.people-sep{color:var(--line);user-select:none}
 .gal{display:grid;gap:14px}
 .band-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .band-card p{margin:0;font-weight:700}
@@ -313,7 +316,7 @@ mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;bac
       <div class="pastor-badges"><span class="pastor-badge">📻 창원극동방송 ‘찬양여행’ 진행</span><span class="pastor-badge">🎙 극동방송 주중 방송설교</span></div>
     </div>
   </div>
-  <div class="people"><div><small>은퇴목사</small><b>황선조</b></div><div><small>시무장로</small><b>강명철</b></div></div>
+  <div class="people"><span><small>은퇴목사</small><b>황선조</b></span><span class="people-sep" aria-hidden="true">·</span><span><small>시무장로</small><b>강명철</b></span></div>
   <div class="gal"><figure><img src="img/group.jpg" alt="함께 웃고 동행하는 진주동부성결교회 성도들" loading="lazy"><figcaption>함께 웃고 동행하는 진주동부성결교회 성도들</figcaption></figure><figure><img src="img/fellowship.jpg" alt="예배 후 함께 나누는 식탁 교제" loading="lazy"><figcaption>예배 후 함께 나누는 식탁 교제</figcaption></figure><figure><img src="img/church_exterior_2.jpg" alt="진주 옥봉동에 자리한 진주동부성결교회 전경" loading="lazy"><figcaption>진주 옥봉동에 자리한 진주동부성결교회 전경</figcaption></figure></div>
   <div class="band-card"><p>교회 사진 앨범 (성도 전용)<br><small>예배와 교제 사진은 비공개 네이버 밴드에서 안전하게 보실 수 있습니다</small></p><a class="btn band-btn" href="https://band.us/band/6770794/intro" target="_blank" rel="noopener noreferrer">밴드 앨범 보기</a></div>
 </section>
