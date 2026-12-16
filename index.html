@@ -15,6 +15,11 @@
 <meta property="og:url" content="https://jinjudongbuchurch-creator.github.io">
 <link rel="canonical" href="https://jinjudongbuchurch-creator.github.io">
 <meta name="theme-color" content="#0f4c55">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="진주동부교회">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="img/logo_180.png">
 <link rel="apple-touch-icon" href="img/logo_180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -194,8 +199,25 @@ figcaption{font-size:13.5px;color:var(--mute);padding-top:6px}
 .loc dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
 .loc dt{color:#bfe6ea;font-size:14px;padding-top:2px}.loc dd{margin:0;font-weight:500}
 footer{padding:26px 20px 42px;font-size:13.5px;color:var(--mute);text-align:center}
-footer .share-row{margin-bottom:14px}
+footer .share-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
 footer .btn{background:var(--soft);color:var(--ink);font-size:14px;min-height:40px;padding:8px 16px}
+footer .btn.install-cta{background:var(--teal);color:#fff}
+.pwa-band{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 20px;background:var(--acc-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pwa-band p{margin:0;font-weight:700;font-size:15px;color:var(--ink)}
+.pwa-band small{display:block;font-weight:500;color:var(--mute)}
+.pwa-band .btn{background:var(--acc);color:#fff}
+.pwa-modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(8,20,22,.6);padding:16px}
+.pwa-modal.open{display:flex}
+.pwa-sheet{width:100%;max-width:460px;background:var(--bg);color:var(--ink);border-radius:22px;padding:22px 20px 20px;box-shadow:0 16px 40px rgba(0,0,0,.3);border:1px solid var(--line)}
+.pwa-sheet h3{margin:0 0 8px;font:700 20px/1.3 'Gowun Batang',serif;color:var(--teal2)}
+.pwa-sheet p{margin:0 0 12px;font-size:14.5px;color:var(--mute)}
+.pwa-steps{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:8px}
+.pwa-steps li{padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14.5px;line-height:1.45}
+.pwa-steps b{color:var(--teal2)}
+.pwa-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.pwa-actions .btn{min-height:42px;font-size:14px}
+.pwa-actions .btn.close{background:var(--soft);color:var(--ink)}
+.is-standalone .pwa-only{display:none !important}
 mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;background:#ffe9a8;color:#6b4a00;font-size:12px;font-weight:700}
 .draftbar{background:#ffe9a8;color:#6b4a00;font-size:13px;padding:8px 16px;text-align:center;font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17282b;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
@@ -219,6 +241,7 @@ mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;bac
   <a href="#shorts">1분 쇼츠</a><a href="#news">교회 소식</a>
   <a href="#prayer">기도 제목</a><a href="#about">교회 소개</a>
   <a href="#giving">헌금 안내</a><a href="#location">오시는 길</a>
+  <a href="#pwa-install" class="pwa-only" id="nav-install" style="grid-column:1/-1;text-align:center;background:var(--acc-soft);color:var(--acc)">📱 휴대폰 바탕화면에 앱으로 설치하기</a>
 </nav>
 
 <div class="hero" id="top">
@@ -439,13 +462,27 @@ mark.chk{display:inline-block;margin:4px 0;padding:1px 8px;border-radius:6px;bac
   </div>
 </section>
 
+<div class="pwa-band pwa-only" id="pwa-install">
+  <p>📱 휴대폰에 교회 앱처럼 설치하기<small>바탕화면 아이콘으로 주보·설교·쇼츠를 터치 한 번에 열 수 있습니다</small></p>
+  <button class="btn" id="install-btn" type="button">앱으로 설치</button>
+</div>
+
 <footer>
   <div class="share-row">
+    <button class="btn install-cta pwa-only" id="install-btn-2" type="button">📱 홈 화면에 추가</button>
     <button class="btn" id="share-btn" type="button">교회 홈페이지 공유하기</button>
   </div>
   <strong>예수교대한성결교회 진주동부성결교회</strong> (1965년 6월 13일 설립)<br>
   경남 진주시 진양호로614번길 12 (옥봉동) · 055-746-0691
 </footer>
+</div>
+<div class="pwa-modal" id="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-title">
+  <div class="pwa-sheet">
+    <h3 id="pwa-title">휴대폰에 교회 앱 설치하기</h3>
+    <p id="pwa-desc"></p>
+    <ol class="pwa-steps" id="pwa-steps"></ol>
+    <div class="pwa-actions" id="pwa-actions"></div>
+  </div>
 </div>
 <div class="toast" id="ts" role="status"></div>
 <script>
@@ -476,6 +513,74 @@ document.querySelectorAll('.sh-play').forEach(btn=>{
     btn.innerHTML='';
     btn.appendChild(ifr);
   });
+});
+/* PWA 등록 및 OS·브라우저별 스마트 앱 설치 안내 */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
+}
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+if(isStandalone){document.documentElement.classList.add('is-standalone')}
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();deferredPrompt=ev});
+window.addEventListener('appinstalled',()=>{
+  deferredPrompt=null;
+  document.documentElement.classList.add('is-standalone');
+  toast('바탕화면에 진주동부교회 아이콘이 추가되었습니다');
+});
+const modal=document.getElementById('pwa-modal');
+const closeModal=()=>modal.classList.remove('open');
+modal.addEventListener('click',ev=>{if(ev.target===modal)closeModal()});
+const openGuide=(desc,steps,extraBtnHtml='')=>{
+  document.getElementById('pwa-desc').textContent=desc;
+  document.getElementById('pwa-steps').innerHTML=steps.map((s,i)=>`<li><b>${i+1}단계.</b> ${s}</li>`).join('');
+  document.getElementById('pwa-actions').innerHTML=extraBtnHtml+'<button class="btn close" type="button" id="pwa-close">닫기</button>';
+  document.getElementById('pwa-close').addEventListener('click',closeModal);
+  const cpUrl=document.getElementById('pwa-copy-url');
+  if(cpUrl)cpUrl.addEventListener('click',()=>copyText(location.href,'홈페이지 주소를 복사했습니다'));
+  modal.classList.add('open');
+};
+const triggerInstall=async(ev)=>{
+  if(ev)ev.preventDefault();
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    try{await deferredPrompt.userChoice}catch(e){}
+    deferredPrompt=null;
+    return;
+  }
+  const ua=navigator.userAgent||'';
+  const isKakao=/KAKAOTALK/i.test(ua);
+  const isIOS=/iPhone|iPad|iPod/i.test(ua);
+  if(isKakao){
+    const extUrl='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+    openGuide(
+      '카카오톡 안에서는 홈 화면 추가가 제한되어 있습니다. 외부 브라우저로 먼저 열어 주세요.',
+      [
+        '아래 <b>「외부 브라우저로 열기」</b> 버튼을 누르거나, 화면 오른쪽 아래 <b>⋮</b> → <b>다른 브라우저(Safari)로 열기</b>를 선택하세요.',
+        '새 창이 열리면 다시 <b>「앱으로 설치」</b> 버튼을 눌러 바탕화면에 추가하세요.'
+      ],
+      `<a class="btn acc" href="${extUrl}">외부 브라우저로 열기</a><button class="btn" type="button" id="pwa-copy-url">주소 복사</button>`
+    );
+  }else if(isIOS){
+    openGuide(
+      '아이폰(Safari)에서는 아래 2단계로 10초 만에 바탕화면 아이콘을 만들 수 있습니다.',
+      [
+        '화면 맨 아래 가운데 <b>공유 버튼 (□↑)</b>을 누르세요.',
+        '아래로 살짝 내려 <b>「홈 화면에 추가」</b> → 오른쪽 위 <b>「추가」</b>를 누르면 끝입니다!'
+      ]
+    );
+  }else{
+    openGuide(
+      '스마트폰 브라우저 메뉴에서 바로 바탕화면 아이콘을 만들 수 있습니다.',
+      [
+        '브라우저 오른쪽 위(또는 아래) <b>메뉴 버튼 (⋮ 또는 ≡)</b>을 누르세요.',
+        '<b>「홈 화면에 추가」</b> 또는 <b>「앱 설치」</b>를 누르면 바탕화면에 진주동부교회 아이콘이 생깁니다!'
+      ]
+    );
+  }
+};
+['install-btn','install-btn-2','nav-install'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('click',triggerInstall);
 });
 }
 </script>

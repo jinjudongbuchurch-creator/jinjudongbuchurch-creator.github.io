@@ -1,0 +1,26 @@
+{
+  "name": "진주동부성결교회",
+  "short_name": "진주동부교회",
+  "description": "하나님의 은혜가 일상이 되는 곳 · 사람을 살리고, 세우고, 보내는 교회",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f4c55",
+  "theme_color": "#0f4c55",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "img/logo_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/logo_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
