@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#2f5d50" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="목양수첩" />
+  <title>목양수첩 — 작은 교회 교적관리</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 상단 헤더 -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-mark" aria-hidden="true">✝</div>
+        <div class="header-titles">
+          <h1 id="headerChurchName">진주동부성결교회 목양수첩</h1>
+          <button id="syncStatusPill" class="sync-pill local" type="button" title="클라우드 동기화 설정 열기">
+            <span class="sync-dot"></span>
+            <span id="syncStatusText">로컬 체험 모드</span>
+          </button>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnQuickLock" class="icon-btn hidden" type="button" aria-label="화면 잠금" title="화면 잠금">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
+        <button id="btnOpenSettings" class="icon-btn" type="button" aria-label="설정" title="설정 및 클라우드 연동">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 탭 컨텐츠 영역 -->
+    <main class="app-main">
+      <!-- ==================== TAB 1: 홈 (오늘의 목양) ==================== -->
+      <section id="tab-home" class="tab-panel active" aria-label="오늘의 목양">
+        <div id="demoBanner" class="demo-banner hidden">
+          <div class="demo-banner-text">
+            <strong>체험용 예시 성도</strong>가 담겨 있습니다. 확인 후 지우고 우리 교회 성도님을 등록하거나 클라우드를 연결해 보세요.
+          </div>
+          <div class="demo-banner-actions">
+            <button id="btnBannerCloud" class="btn-mini primary" type="button">클라우드 연결</button>
+            <button id="btnBannerClearDemo" class="btn-mini ghost" type="button">예시 지우기</button>
+          </div>
+        </div>
+
+        <!-- 상단 요약 KPI 3카드 -->
+        <div class="kpi-grid">
+          <button class="kpi-card" type="button" data-go-tab="members">
+            <span class="kpi-label">재적 성도</span>
+            <strong id="kpiTotalMembers" class="kpi-value">0명</strong>
+            <span id="kpiNewcomers" class="kpi-sub">새가족 0명</span>
+          </button>
+          <button class="kpi-card highlight" type="button" data-go-tab="attendance">
+            <span id="kpiAttLabel" class="kpi-label">최근 주일 출석</span>
+            <strong id="kpiAttCount" class="kpi-value">0명</strong>
+            <span id="kpiAttRate" class="kpi-sub">출석률 0%</span>
+          </button>
+          <button class="kpi-card" type="button" data-go-tab="care">
+            <span class="kpi-label">기도 중</span>
+            <strong id="kpiOpenPrayers" class="kpi-value">0건</strong>
+            <span id="kpiAnsweredPrayers" class="kpi-sub">응답 0건</span>
+          </button>
+        </div>
+
+        <!-- 목양 레이더: 2주 이상 연속 결석 -->
+        <div class="card">
+          <div class="card-head">
+            <h2>📞 돌봄이 필요한 성도</h2>
+            <span class="badge rose" id="badgeAbsentCount">0명</span>
+          </div>
+          <p class="card-desc">최근 주일예배에 2주 이상 연속 결석하신 성도입니다.</p>
+          <div id="homeAbsentList" class="stack-list"></div>
+        </div>
+
+        <!-- 다가오는 생일 -->
+        <div class="card">
+          <div class="card-head">
+            <h2>🎂 다가오는 생일 (14일 이내)</h2>
+            <span class="badge amber" id="badgeBirthdayCount">0명</span>
+          </div>
+          <div id="homeBirthdayList" class="stack-list"></div>
+        </div>
+
+        <!-- 예정된 심방 / 후속 연락 -->
+        <div class="card">
+          <div class="card-head">
+            <h2>📌 예정된 심방 · 후속 연락</h2>
+            <button class="text-link" type="button" id="btnHomeAddVisit">+ 기록</button>
+          </div>
+          <div id="homeFollowupList" class="stack-list"></div>
+        </div>
+
+        <!-- 진행 중인 중보기도 -->
+        <div class="card">
+          <div class="card-head">
+            <h2>🙏 최근 중보기도</h2>
+            <button class="text-link" type="button" data-go-tab="care">전체 보기</button>
+          </div>
+          <div id="homePrayerList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 성도 (모바일 요람) ==================== -->
+      <section id="tab-members" class="tab-panel" aria-label="성도 요람">
+        <div class="sticky-controls">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="memberSearchInput" type="search" placeholder="이름, 초성(예: ㄱㅎㅅ), 전화번호, 가족명 검색" autocomplete="off" />
+            <button id="btnClearSearch" class="clear-btn hidden" type="button" aria-label="검색 지우기">×</button>
+          </div>
+          <div class="chip-row" id="memberFilterChips">
+            <button class="chip active" data-filter="all" type="button">전체</button>
+            <button class="chip" data-filter="newcomer" type="button">🌱 새가족</button>
+            <button class="chip" data-filter="officer" type="button">직분자</button>
+            <button class="chip" data-filter="youth" type="button">청년·학생</button>
+            <button class="chip" data-filter="family" type="button">👨‍👩‍👧 가족별</button>
+            <button class="chip" data-filter="inactive" type="button">비활성</button>
+          </div>
+        </div>
+
+        <div class="list-meta-bar">
+          <span id="memberCountLabel">총 0명</span>
+          <button id="btnAddMemberInline" class="btn-mini primary" type="button">+ 성도 등록</button>
+        </div>
+
+        <div id="memberList" class="member-list"></div>
+
+        <button id="fabAddMember" class="fab" type="button" aria-label="성도 등록">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>성도 등록</span>
+        </button>
+      </section>
+
+      <!-- ==================== TAB 3: 출석 (1분 출석체크) ==================== -->
+      <section id="tab-attendance" class="tab-panel" aria-label="예배 출석 체크">
+        <div class="sticky-controls">
+          <div class="segment-control" role="tablist">
+            <button id="segSunday" class="seg-btn active" type="button" data-service="주일">주일예배</button>
+            <button id="segWednesday" class="seg-btn" type="button" data-service="수요">수요예배</button>
+          </div>
+
+          <div class="date-nav">
+            <button id="btnPrevWeek" class="nav-arrow" type="button" aria-label="이전 주">◀</button>
+            <label class="date-display-wrap">
+              <span id="attDateLabel" class="date-display">2026-12-13 (주일)</span>
+              <input id="attDatePicker" type="date" class="sr-date-input" aria-label="날짜 선택" />
+            </label>
+            <button id="btnNextWeek" class="nav-arrow" type="button" aria-label="다음 주">▶</button>
+          </div>
+
+          <div class="att-summary-bar">
+            <div class="att-stat">
+              <strong id="attCheckedCount">0</strong>
+              <span>/ <span id="attTotalCount">0</span>명 (<span id="attPercent">0%</span>)</span>
+            </div>
+            <div class="att-actions">
+              <button id="btnToggleUnchecked" class="btn-mini ghost" type="button">미체크만</button>
+              <button id="btnToggleTrend" class="btn-mini ghost" type="button">추이</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 최근 4주 출석 추이 (접고 펼치기) -->
+        <div id="attTrendCard" class="card trend-card hidden">
+          <div class="card-head">
+            <h2 id="attTrendTitle">최근 6주 주일예배 추이</h2>
+          </div>
+          <div id="attTrendChart" class="trend-chart"></div>
+        </div>
+
+        <p class="tap-hint">성도 이름을 <strong>한 번 톡</strong> 누르면 즉시 출석이 저장됩니다.</p>
+        <div id="attendanceGrid" class="attendance-grid"></div>
+      </section>
+
+      <!-- ==================== TAB 4: 기도 · 심방 ==================== -->
+      <section id="tab-care" class="tab-panel" aria-label="기도제목 및 심방 기록">
+        <div class="sticky-controls">
+          <div class="segment-control" role="tablist">
+            <button id="segCarePrayer" class="seg-btn active" type="button" data-care="prayer">🙏 기도제목</button>
+            <button id="segCareVisit" class="seg-btn" type="button" data-care="visit">🏡 심방·통화</button>
+          </div>
+
+          <!-- 기도 서브 컨트롤 -->
+          <div id="prayerSubControls" class="sub-bar">
+            <div class="chip-row compact" id="prayerFilterChips">
+              <button class="chip active" data-pfilter="진행중" type="button">기도 중</button>
+              <button class="chip" data-pfilter="응답됨" type="button">응답됨</button>
+              <button class="chip" data-pfilter="all" type="button">전체</button>
+            </div>
+            <div class="sub-bar-actions">
+              <button id="btnCopyPrayers" class="btn-mini ghost" type="button">📋 복사</button>
+              <button id="btnAddPrayer" class="btn-mini primary" type="button">+ 기도</button>
+            </div>
+          </div>
+
+          <!-- 심방 서브 컨트롤 -->
+          <div id="visitSubControls" class="sub-bar hidden">
+            <div class="chip-row compact" id="visitFilterChips">
+              <button class="chip active" data-vfilter="all" type="button">전체</button>
+              <button class="chip" data-vfilter="심방" type="button">심방</button>
+              <button class="chip" data-vfilter="전화" type="button">전화</button>
+              <button class="chip" data-vfilter="문자/카톡" type="button">문자</button>
+              <button class="chip" data-vfilter="상담" type="button">상담</button>
+            </div>
+            <button id="btnAddVisit" class="btn-mini primary" type="button">+ 기록</button>
+          </div>
+        </div>
+
+        <div id="carePrayerSection">
+          <div id="prayerList" class="stack-list"></div>
+        </div>
+
+        <div id="careVisitSection" class="hidden">
+          <div id="staleVisitHint" class="stale-hint hidden"></div>
+          <div id="visitList" class="stack-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단 4탭 네비게이션 -->
+    <nav class="bottom-nav" aria-label="주 메뉴">
+      <button class="nav-item active" type="button" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>홈</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="members">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>성도</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="attendance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>출석</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="care">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>기도·심방</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== 모달 / 바텀시트 백드롭 ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+
+  <!-- 1. 성도 등록/수정 모달 -->
+  <div id="modalMemberForm" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="memberFormTitle">
+    <div class="sheet-header">
+      <h3 id="memberFormTitle">성도 등록</h3>
+      <button class="close-btn" type="button" data-close-sheet>×</button>
+    </div>
+    <form id="memberForm" class="sheet-body">
+      <input type="hidden" id="mfId" />
+      <div class="form-row two-col">
+        <label class="field">
+          <span>이름 <em>*</em></span>
+          <input id="mfName" type="text" required placeholder="예: 홍길동" />
+        </label>
+        <label class="field">
+          <span>직분</span>
+          <select id="mfRole">
+            <option value="성도">성도</option>
+            <option value="집사">집사</option>
+            <option value="안수집사">안수집사</option>
+            <option value="권사">권사</option>
+            <option value="장로">장로</option>
+            <option value="청년">청년</option>
+            <option value="학생">학생</option>
+            <option value="어린이">어린이</option>
+            <option value="교역자">교역자</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="form-row two-col">
+        <label class="field">
+          <span>휴대폰 번호</span>
+          <input id="mfPhone" type="tel" placeholder="010-0000-0000" />
+        </label>
+        <label class="field">
+          <span>생년월일</span>
+          <input id="mfBirth" type="date" />
+        </label>
+      </div>
+
+      <div class="form-check-row">
+        <label class="check-pill">
+          <input id="mfIsLunar" type="checkbox" />
+          <span>음력 생일</span>
+        </label>
+        <label class="check-pill">
+          <input id="mfIsNewcomer" type="checkbox" />
+          <span>🌱 새가족 표시</span>
+        </label>
+        <label class="check-pill">
+          <input id="mfIsActive" type="checkbox" checked />
+          <span>재적 (출석 대상)</span>
+        </label>
+      </div>
+
+      <div class="form-row two-col">
+        <label class="field">
+          <span>가족 묶음</span>
+          <input id="mfFamilyGroup" type="text" placeholder="예: 홍길동 가정" list="familyGroupList" />
+          <datalist id="familyGroupList"></datalist>
+        </label>
+        <label class="field">
+          <span>가족 관계</span>
+          <input id="mfFamilyRel" type="text" placeholder="세대주, 배우자, 자녀 등" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>주소</span>
+        <input id="mfAddress" type="text" placeholder="심방 시 지도 열기에 활용됩니다" />
+      </label>
+
+      <div class="form-row two-col">
+        <label class="field">
+          <span>세례 · 입교</span>
+          <select id="mfBaptism">
+            <option value="">미선택</option>
+            <option value="세례">세례</option>
+            <option value="입교">입교</option>
+            <option value="유아세례">유아세례</option>
+            <option value="학습">학습</option>
+            <option value="미세례">미세례</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>교회 등록일</span>
+          <input id="mfRegDate" type="date" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>목양 메모</span>
+        <textarea id="mfMemo" rows="3" placeholder="가족 상황, 건강, 직업, 섬김 등 기억해 둘 내용"></textarea>
+      </label>
+
+      <div class="sheet-footer">
+        <button id="btnDeleteMember" class="btn danger hidden" type="button">삭제</button>
+        <button class="btn primary full" type="submit">저장하기</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 2. 성도 상세 프로필 모달 -->
+  <div id="modalMemberDetail" class="sheet tall hidden" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <div class="sheet-header">
+      <div class="detail-head-title">
+        <h3 id="detailName">성도 이름</h3>
+        <span id="detailRoleBadge" class="badge green">성도</span>
+      </div>
+      <div class="detail-head-actions">
+        <button id="btnEditCurrentMember" class="btn-mini ghost" type="button">수정</button>
+        <button class="close-btn" type="button" data-close-sheet>×</button>
+      </div>
+    </div>
+    <div id="memberDetailBody" class="sheet-body"></div>
+  </div>
+
+  <!-- 3. 기도제목 추가/수정 모달 -->
+  <div id="modalPrayerForm" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="prayerFormTitle">
+    <div class="sheet-header">
+      <h3 id="prayerFormTitle">기도제목 등록</h3>
+      <button class="close-btn" type="button" data-close-sheet>×</button>
+    </div>
+    <form id="prayerForm" class="sheet-body">
+      <input type="hidden" id="pfId" />
+      <label class="field">
+        <span>성도 선택</span>
+        <select id="pfMemberId">
+          <option value="">공동체 전체 (교회 기도제목)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>기도제목 내용 <em>*</em></span>
+        <textarea id="pfContent" rows="4" required placeholder="구체적인 기도제목을 적어 주세요"></textarea>
+      </label>
+      <div class="form-row two-col">
+        <label class="field">
+          <span>등록일</span>
+          <input id="pfDate" type="date" required />
+        </label>
+        <label class="field">
+          <span>상태</span>
+          <select id="pfStatus">
+            <option value="진행중">🙏 기도 중</option>
+            <option value="응답됨">✨ 응답됨</option>
+          </select>
+        </label>
+      </div>
+      <label id="pfAnswerNoteWrap" class="field hidden">
+        <span>응답 감사 메모</span>
+        <input id="pfAnswerNote" type="text" placeholder="응답하신 은혜를 짧게 기록해 보세요" />
+      </label>
+      <div class="sheet-footer">
+        <button id="btnDeletePrayer" class="btn danger hidden" type="button">삭제</button>
+        <button class="btn primary full" type="submit">저장하기</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 4. 심방 · 통화 기록 모달 -->
+  <div id="modalVisitForm" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="visitFormTitle">
+    <div class="sheet-header">
+      <h3 id="visitFormTitle">심방 · 통화 기록</h3>
+      <button class="close-btn" type="button" data-close-sheet>×</button>
+    </div>
+    <form id="visitForm" class="sheet-body">
+      <input type="hidden" id="vfId" />
+      <label class="field">
+        <span>성도 <em>*</em></span>
+        <select id="vfMemberId" required></select>
+      </label>
+      <div class="form-row two-col">
+        <label class="field">
+          <span>날짜 <em>*</em></span>
+          <input id="vfDate" type="date" required />
+        </label>
+        <label class="field">
+          <span>유형</span>
+          <select id="vfType">
+            <option value="심방">🏡 심방</option>
+            <option value="전화">📞 전화</option>
+            <option value="문자/카톡">💬 문자/카톡</option>
+            <option value="상담">☕ 상담</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>내용 <em>*</em></span>
+        <textarea id="vfContent" rows="4" required placeholder="나눈 말씀, 가정 근황, 살필 점 등을 기록하세요"></textarea>
+      </label>
+      <label class="field">
+        <span>다음 후속 연락/심방 예정일 (선택)</span>
+        <input id="vfFollowup" type="date" />
+      </label>
+      <div class="sheet-footer">
+        <button id="btnDeleteVisit" class="btn danger hidden" type="button">삭제</button>
+        <button class="btn primary full" type="submit">저장하기</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 5. 중보기도 복사 모달 -->
+  <div id="modalCopyPrayers" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="copyPrayerTitle">
+    <div class="sheet-header">
+      <h3 id="copyPrayerTitle">중보기도 모아 복사</h3>
+      <button class="close-btn" type="button" data-close-sheet>×</button>
+    </div>
+    <div class="sheet-body">
+      <label class="check-pill full-pill">
+        <input id="chkMaskNames" type="checkbox" checked />
+        <span>개인정보 보호: 성도 실명 숨기기 (예: 김O집사)</span>
+      </label>
+      <textarea id="prayerCopyPreview" rows="9" readonly class="copy-preview"></textarea>
+      <div class="sheet-footer">
+        <button id="btnDoCopyPrayers" class="btn primary full" type="button">클립보드에 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 설정 & 클라우드 동기화 모달 -->
+  <div id="modalSettings" class="sheet tall hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-header">
+      <h3 id="settingsTitle">설정 · 클라우드 동기화</h3>
+      <button class="close-btn" type="button" data-close-sheet>×</button>
+    </div>
+    <div class="sheet-body settings-body">
+      <!-- 교회 이름 -->
+      <div class="setting-section">
+        <h4>⛪ 교회 이름</h4>
+        <div class="inline-form">
+          <input id="setChurchName" type="text" placeholder="예: 진주동부성결교회" />
+          <button id="btnSaveChurchName" class="btn-mini primary" type="button">적용</button>
+        </div>
+      </div>
+
+      <!-- 클라우드 실시간 동기화 (Supabase) -->
+      <div class="setting-section">
+        <h4>☁️ 여러 기기 실시간 동기화 (Supabase)</h4>
+        <p class="setting-help">
+          목사님 휴대폰 · 사모님 휴대폰 · 맥에서 실시간으로 함께 보려면 무료 Supabase 프로젝트 URL과 키를 입력하고 로그인하세요. (외부인 접근 차단됨)
+        </p>
+
+        <div id="cloudConnectedBox" class="cloud-status-box hidden">
+          <div class="cloud-user-line">
+            <span class="badge green">동기화 연결됨</span>
+            <strong id="cloudUserEmail"></strong>
+          </div>
+          <div class="btn-row">
+            <button id="btnCloudRefresh" class="btn-mini ghost" type="button">지금 새로고침</button>
+            <button id="btnMigrateToCloud" class="btn-mini ghost" type="button">로컬 데이터 올리기</button>
+            <button id="btnCloudLogout" class="btn-mini danger-outline" type="button">로그아웃</button>
+          </div>
+        </div>
+
+        <form id="cloudLoginForm" class="cloud-form">
+          <div class="cloud-ready-pill">✅ 진주동부성결교회 클라우드 서버 연결 준비 완료</div>
+          <div class="form-row two-col">
+            <label class="field">
+              <span>사역자 이메일</span>
+              <input id="sbEmail" type="email" placeholder="pastor@church.kr" required />
+            </label>
+            <label class="field">
+              <span>비밀번호</span>
+              <input id="sbPassword" type="password" placeholder="••••••••" required />
+            </label>
+          </div>
+          <details class="advanced-sb">
+            <summary>서버 연결 정보 보기 / 변경 (자동 입력됨)</summary>
+            <div class="advanced-sb-body">
+              <label class="field">
+                <span>Supabase Project URL</span>
+                <input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" />
+              </label>
+              <label class="field">
+                <span>Supabase Publishable Key</span>
+                <input id="sbKey" type="password" placeholder="sb_publishable_..." />
+              </label>
+            </div>
+          </details>
+          <button id="btnCloudLogin" class="btn primary full" type="submit">클라우드 연결 및 로그인</button>
+        </form>
+      </div>
+
+      <!-- 4자리 PIN 잠금 -->
+      <div class="setting-section">
+        <h4>🔒 휴대폰 화면 잠금 (4자리 PIN)</h4>
+        <p class="setting-help">앱을 열 때 4자리 비밀번호로 성도 정보를 한 번 더 보호합니다.</p>
+        <div class="inline-form">
+          <input id="setPinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="숫자 4자리" />
+          <button id="btnSavePin" class="btn-mini primary" type="button">잠금 설정</button>
+          <button id="btnClearPin" class="btn-mini ghost hidden" type="button">해제</button>
+        </div>
+      </div>
+
+      <!-- 백업 / 복원 / 샘플 -->
+      <div class="setting-section">
+        <h4>💾 데이터 백업 · 복원</h4>
+        <div class="btn-row wrap">
+          <button id="btnExportJson" class="btn-mini ghost" type="button">백업 파일 저장 (JSON)</button>
+          <label class="btn-mini ghost file-btn">
+            백업 불러오기
+            <input id="inputImportJson" type="file" accept="application/json,.json" hidden />
+          </label>
+          <button id="btnLoadDemo" class="btn-mini ghost" type="button">예시 데이터 넣기</button>
+          <button id="btnResetLocal" class="btn-mini danger-outline" type="button">로컬 초기화</button>
+        </div>
+      </div>
+
+      <!-- 홈 화면 앱 설치 안내 -->
+      <div class="setting-section">
+        <h4>📱 휴대폰에 앱처럼 설치하기</h4>
+        <ul class="mini-guide">
+          <li><strong>아이폰 (Safari):</strong> 하단 <em>공유(↑)</em> 버튼 → <em>홈 화면에 추가</em></li>
+          <li><strong>안드로이드 (Chrome):</strong> 우상단 <em>메뉴(⋮)</em> → <em>홈 화면에 추가 / 앱 설치</em></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 사역자 전용 로그인 게이트 (웹 배포 접속 시) -->
+  <div id="authGateOverlay" class="auth-gate hidden" role="dialog" aria-modal="true" aria-label="사역자 로그인">
+    <div class="auth-gate-card">
+      <div class="brand-mark large">✝</div>
+      <h2>진주동부성결교회 목양수첩</h2>
+      <p class="auth-gate-sub">승인된 사역자 계정으로 로그인해 주세요</p>
+      <form id="authGateForm" class="auth-gate-form">
+        <label class="field">
+          <span>사역자 이메일</span>
+          <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일 입력" required />
+        </label>
+        <label class="field">
+          <span>비밀번호</span>
+          <input id="gatePassword" type="password" autocomplete="current-password" placeholder="비밀번호 입력" required />
+        </label>
+        <p id="gateErrorMsg" class="gate-error hidden"></p>
+        <button id="btnGateSubmit" class="btn primary full" type="submit">로그인</button>
+      </form>
+      <p class="auth-gate-note">🔒 성도 개인정보 보호를 위해 외부 접근이 차단되어 있습니다.</p>
+    </div>
+  </div>
+
+  <!-- 8. PIN 잠금 화면 -->
+  <div id="pinLockOverlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-label="PIN 잠금 해제">
+    <div class="pin-box">
+      <div class="brand-mark large">✝</div>
+      <h2>목양수첩 잠금</h2>
+      <p id="pinErrorMsg" class="pin-sub">4자리 비밀번호를 입력하세요</p>
+      <div id="pinDots" class="pin-dots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="pin-pad">
+        <button type="button" data-pin="1">1</button>
+        <button type="button" data-pin="2">2</button>
+        <button type="button" data-pin="3">3</button>
+        <button type="button" data-pin="4">4</button>
+        <button type="button" data-pin="5">5</button>
+        <button type="button" data-pin="6">6</button>
+        <button type="button" data-pin="7">7</button>
+        <button type="button" data-pin="8">8</button>
+        <button type="button" data-pin="9">9</button>
+        <button type="button" data-pin="clear" class="pin-fn">취소</button>
+        <button type="button" data-pin="0">0</button>
+        <button type="button" data-pin="back" class="pin-fn">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

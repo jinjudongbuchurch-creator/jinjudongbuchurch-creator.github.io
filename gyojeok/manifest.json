@@ -1,0 +1,19 @@
+{
+  "name": "목양수첩 — 작은 교회 교적관리",
+  "short_name": "목양수첩",
+  "description": "작은 교회에서 휴대폰 하나로 성도·출석·기도·심방을 관리하는 모바일 교적 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f0",
+  "theme_color": "#2f5d50",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
