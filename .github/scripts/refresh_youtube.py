@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 CHANNEL_ID = "UC6uPi5WibPAKvw5ivva2Q8Q"
+WORSHIP_PLAYLIST_ID = "PLCShxgOen7jpWrgtVYnei1Tjixt3JceCt"
 SHORTS_URL = f"https://www.youtube.com/channel/{CHANNEL_ID}/shorts"
 SHORTS_LIMIT = 6
 EXT = ' target="_blank" rel="noopener noreferrer"'
@@ -27,6 +28,7 @@ def fetch_xml(url: str):
         return ET.fromstring(resp.read())
 
 
+<<<<<<< Updated upstream
 def _read_feed_entries(url: str):
     root = fetch_xml(url)
     entries = []
@@ -119,13 +121,16 @@ def fetch_sermon_video(channel_id: str, playlist_id: str, match_text: str = "", 
 
 
 def fetch_latest_video(playlist_id: str, match_text: str = ""):
+=======
+def fetch_playlist_entries(playlist_id: str, exclude_keywords=()):
+>>>>>>> Stashed changes
     if not playlist_id:
-        return None
+        return []
     try:
         root = fetch_xml(f"https://www.youtube.com/feeds/videos.xml?playlist_id={playlist_id}")
     except Exception as ex:
         print(f"warn: playlist {playlist_id} fetch failed: {ex}", file=sys.stderr)
-        return None
+        return []
     entries = []
     for entry in root.findall("a:entry", NS):
         vid = entry.findtext("yt:videoId", default="", namespaces=NS).strip()
@@ -135,17 +140,48 @@ def fetch_latest_video(playlist_id: str, match_text: str = ""):
         href = link_el.attrib.get("href", "") if link_el is not None else ""
         if not vid or "/shorts/" in href:
             continue
+        if any(k in title for k in exclude_keywords):
+            continue
         entries.append((published, vid, title))
+    entries.sort(key=lambda x: x[0], reverse=True)
+    return entries
+
+
+def fetch_latest_video(playlist_id: str, match_text: str = ""):
+    entries = fetch_playlist_entries(playlist_id)
     if not entries:
         return None
     needle = sp(match_text)
     if needle:
         matched = [x for x in entries if needle in sp(x[2])]
         if matched:
-            matched.sort(key=lambda x: x[0], reverse=True)
             return matched[0][1], matched[0][2]
-    entries.sort(key=lambda x: x[0], reverse=True)
     return entries[0][1], entries[0][2]
+
+
+def fetch_best_sermon(edit_pid: str, worship_pid: str, match_text: str = ""):
+    """설교 편집본과 주일예배 전체 영상 중 더 최신 주일 설교를 자동 선택.
+    - 주일에 예배 전체 영상이 먼저 올라오면 즉시 연결
+    - 이후 설교 편집본이 올라오면 편집본으로 자동 전환
+    """
+    edits = fetch_playlist_entries(edit_pid)
+    worships = fetch_playlist_entries(worship_pid, exclude_keywords=("오후예배",))
+    latest_edit = edits[0] if edits else None
+    latest_wor = worships[0] if worships else None
+    wor_date = latest_wor[0][:10] if latest_wor else ""
+
+    if latest_edit:
+        needle = sp(match_text)
+        if needle:
+            matched = [x for x in edits if needle in sp(x[2]) and x[0][:10] >= wor_date]
+            if matched:
+                return matched[0][1], matched[0][2], edit_pid
+        if latest_edit[0][:10] >= wor_date:
+            return latest_edit[1], latest_edit[2], edit_pid
+
+    if latest_wor:
+        return latest_wor[1], latest_wor[2], worship_pid
+    return None
 
 
 def fetch_shorts(channel_id: str, limit: int = 6):
@@ -215,6 +251,7 @@ def main():
     doc = path.read_text(encoding="utf-8")
     updated = doc
 
+<<<<<<< Updated upstream
     # 1. 설교 영상 버튼 갱신 (편집 설교 1순위 -> 당주 주일 오전 전체예배 2순위 -> 폴백)
     m_sermon_tag = re.search(r"<a\b[^>]*\bid=\"btn-sermon\"[^>]*>", doc)
     if m_sermon_tag:
@@ -229,6 +266,19 @@ def main():
         if res:
             updated = update_button_href(updated, "SERMON_BTN", res[2])
             print(f"sermon -> {res[0]} ({res[1]})")
+=======
+    # 1. 설교 영상 버튼 갱신 (주일예배 전체 -> 설교 편집본 자동 전환)
+    m_sermon = re.search(r'id="btn-sermon"[^>]*data-playlist="([^"]*)"[^>]*data-match="([^"]*)"', doc)
+    if m_sermon:
+        pid, match_text = m_sermon.group(1), html.unescape(m_sermon.group(2))
+        m_wor = re.search(r'id="btn-sermon"[^>]*data-worship-playlist="([^"]*)"', doc)
+        wor_pid = m_wor.group(1) if m_wor else WORSHIP_PLAYLIST_ID
+        res = fetch_best_sermon(pid, wor_pid, match_text=match_text)
+        if res:
+            url = f"https://www.youtube.com/watch?v={res[0]}&list={res[2]}"
+            updated = update_button_href(updated, "SERMON_BTN", url)
+            print(f"sermon -> {res[0]} ({res[1]}) [list={res[2]}]")
+>>>>>>> Stashed changes
 
     # 2. 묵상 영상 버튼 갱신
     m_qt = re.search(r'id="btn-qt"[^>]*data-playlist="([^"]*)"', doc)
