@@ -2,7 +2,6 @@ name: Refresh YouTube Sermon, QT and Shorts
 
 on:
   schedule:
-<<<<<<< Updated upstream
     # 매일 한국시간(KST) 오전 6:15 = UTC 전날 21:15 (매일 묵상·쇼츠 및 월요일 이후 편집 설교)
     - cron: '15 21 * * *'
     # 매주 주일 한국시간(KST) 오후 1:00 = UTC 주일 04:00 (오전예배 직후 전체예배 임시 연결)
@@ -11,14 +10,6 @@ on:
     - cron: '0 7 * * 0'
     # 매주 주일 한국시간(KST) 오후 9:00 = UTC 주일 12:00 (주일 저녁 편집 설교 업로드 시 교체)
     - cron: '0 12 * * 0'
-=======
-    # 매일 한국시간(KST) 오전 6:15 = UTC 전날 21:15 (매일 묵상 · 1분 쇼츠 · 편집 설교)
-    - cron: '15 21 * * *'
-    # 매주 주일 한국시간(KST) 오후 3:00 = UTC 06:00 (주일예배 영상 업로드 직후)
-    - cron: '0 6 * * 0'
-    # 매주 주일 한국시간(KST) 저녁 8:30 = UTC 11:30 (주일 설교/편집본 추가 반영)
-    - cron: '30 11 * * 0'
->>>>>>> Stashed changes
   workflow_dispatch:
 
 permissions:
