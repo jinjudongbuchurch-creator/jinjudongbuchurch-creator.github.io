@@ -1,9 +1,15 @@
-name: Refresh YouTube QT and Shorts
+name: Refresh YouTube Sermon, QT and Shorts
 
 on:
   schedule:
-    # 매일 한국시간(KST) 오전 6:15 = UTC 전날 21:15
+    # 매일 한국시간(KST) 오전 6:15 = UTC 전날 21:15 (매일 묵상·쇼츠 및 월요일 이후 편집 설교)
     - cron: '15 21 * * *'
+    # 매주 주일 한국시간(KST) 오후 1:00 = UTC 주일 04:00 (오전예배 직후 전체예배 임시 연결)
+    - cron: '0 4 * * 0'
+    # 매주 주일 한국시간(KST) 오후 4:00 = UTC 주일 07:00 (주일 오후 편집 설교 업로드 시 교체)
+    - cron: '0 7 * * 0'
+    # 매주 주일 한국시간(KST) 오후 9:00 = UTC 주일 12:00 (주일 저녁 편집 설교 업로드 시 교체)
+    - cron: '0 12 * * 0'
   workflow_dispatch:
 
 permissions:
@@ -28,5 +34,5 @@ jobs:
           git config user.name "진주동부성결교회 자동갱신"
           git config user.email "jinjudongbuchurch-creator@users.noreply.github.com"
           git add index.html
-          git commit -m "chore: daily YouTube QT & Shorts refresh"
+          git commit -m "chore: auto refresh YouTube sermon, QT & Shorts"
           git push

@@ -27,6 +27,97 @@ def fetch_xml(url: str):
         return ET.fromstring(resp.read())
 
 
+def _read_feed_entries(url: str):
+    root = fetch_xml(url)
+    entries = []
+    for entry in root.findall("a:entry", NS):
+        vid = entry.findtext("yt:videoId", default="", namespaces=NS).strip()
+        title = entry.findtext("a:title", default="", namespaces=NS).strip()
+        published = entry.findtext("a:published", default="", namespaces=NS).strip()
+        link_el = entry.find("a:link", NS)
+        href = link_el.attrib.get("href", "") if link_el is not None else ""
+        if not vid or "/shorts/" in href:
+            continue
+        entries.append((published, vid, title))
+    return entries
+
+
+def _date_tokens(yymmdd: str):
+    if yymmdd and len(yymmdd) == 6 and yymmdd.isdigit():
+        yy, mm, dd = yymmdd[:2], yymmdd[2:4], yymmdd[4:6]
+        return [yymmdd, f"20{yy}.{mm}.{dd}", f"20{yy}-{mm}-{dd}"]
+    return []
+
+
+def fetch_sermon_video(channel_id: str, playlist_id: str, match_text: str = "", sermon_date: str = ""):
+    """설교 영상 우선순위 연결:
+    1순위: 설교 재생목록 중 이번 주 본문(match_text) 또는 날짜 일치 편집 설교
+    2순위: 채널 RSS 중 당주 주일 오전 전체예배(YYMMDD 주일예배, '오후' 제외)
+    3순위: 재생목록 최신 영상 vs 채널 최신 주일 오전 전체예배 중 더 최신 영상
+    """
+    playlist_entries = []
+    if playlist_id:
+        try:
+            playlist_entries = _read_feed_entries(
+                f"https://www.youtube.com/feeds/videos.xml?playlist_id={playlist_id}"
+            )
+        except Exception as ex:
+            print(f"warn: playlist {playlist_id} fetch failed: {ex}", file=sys.stderr)
+
+    needle = sp(match_text)
+    d_toks = _date_tokens(sermon_date)
+
+    # 1순위: 편집 설교 재생목록 본문 또는 날짜 일치
+    if playlist_entries and (needle or d_toks):
+        matched = [
+            x
+            for x in playlist_entries
+            if (needle and needle in sp(x[2])) or any(tok in x[2] for tok in d_toks)
+        ]
+        if matched:
+            matched.sort(key=lambda x: x[0], reverse=True)
+            vid, title = matched[0][1], matched[0][2]
+            return vid, title, f"https://www.youtube.com/watch?v={vid}&list={playlist_id}"
+
+    # 2순위: 채널 RSS 당주 주일 오전 전체예배(오후 제외)
+    sunday_entries = []
+    if channel_id:
+        try:
+            ch_entries = _read_feed_entries(
+                f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+            )
+            sunday_entries = [
+                x
+                for x in ch_entries
+                if "오후" not in x[2]
+                and ("주일예배" in sp(x[2]) or "주일오전예배" in sp(x[2]))
+            ]
+        except Exception as ex:
+            print(f"warn: channel {channel_id} fetch failed: {ex}", file=sys.stderr)
+
+        if sunday_entries and d_toks:
+            matched_sun = [x for x in sunday_entries if any(tok in x[2] for tok in d_toks)]
+            if matched_sun:
+                matched_sun.sort(key=lambda x: x[0], reverse=True)
+                vid, title = matched_sun[0][1], matched_sun[0][2]
+                return vid, title, f"https://www.youtube.com/watch?v={vid}"
+
+    # 3순위: 폴백
+    if playlist_entries:
+        playlist_entries.sort(key=lambda x: x[0], reverse=True)
+    if sunday_entries:
+        sunday_entries.sort(key=lambda x: x[0], reverse=True)
+    if sunday_entries and (
+        not playlist_entries or sunday_entries[0][0][:10] > playlist_entries[0][0][:10]
+    ):
+        vid, title = sunday_entries[0][1], sunday_entries[0][2]
+        return vid, title, f"https://www.youtube.com/watch?v={vid}"
+    if playlist_entries:
+        vid, title = playlist_entries[0][1], playlist_entries[0][2]
+        return vid, title, f"https://www.youtube.com/watch?v={vid}&list={playlist_id}"
+    return None
+
+
 def fetch_latest_video(playlist_id: str, match_text: str = ""):
     if not playlist_id:
         return None
@@ -124,14 +215,19 @@ def main():
     doc = path.read_text(encoding="utf-8")
     updated = doc
 
-    # 1. 설교 영상 버튼 갱신
-    m_sermon = re.search(r'id="btn-sermon"[^>]*data-playlist="([^"]*)"[^>]*data-match="([^"]*)"', doc)
-    if m_sermon:
-        pid, match_text = m_sermon.group(1), html.unescape(m_sermon.group(2))
-        res = fetch_latest_video(pid, match_text=match_text)
+    # 1. 설교 영상 버튼 갱신 (편집 설교 1순위 -> 당주 주일 오전 전체예배 2순위 -> 폴백)
+    m_sermon_tag = re.search(r"<a\b[^>]*\bid=\"btn-sermon\"[^>]*>", doc)
+    if m_sermon_tag:
+        tag = m_sermon_tag.group(0)
+        m_pid = re.search(r'data-playlist="([^"]*)"', tag)
+        m_match = re.search(r'data-match="([^"]*)"', tag)
+        m_date = re.search(r'data-date="([^"]*)"', tag)
+        pid = html.unescape(m_pid.group(1)) if m_pid else ""
+        match_text = html.unescape(m_match.group(1)) if m_match else ""
+        sermon_date = html.unescape(m_date.group(1)) if m_date else ""
+        res = fetch_sermon_video(CHANNEL_ID, pid, match_text=match_text, sermon_date=sermon_date)
         if res:
-            url = f"https://www.youtube.com/watch?v={res[0]}&list={pid}"
-            updated = update_button_href(updated, "SERMON_BTN", url)
+            updated = update_button_href(updated, "SERMON_BTN", res[2])
             print(f"sermon -> {res[0]} ({res[1]})")
 
     # 2. 묵상 영상 버튼 갱신
