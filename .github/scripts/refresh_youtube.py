@@ -90,7 +90,7 @@ def fetch_sermon_video(channel_id: str, playlist_id: str, match_text: str = "", 
                 x
                 for x in ch_entries
                 if "오후" not in x[2]
-                and ("주일예배" in sp(x[2]) or "주일오전예배" in sp(x[2]))
+                and any(k in sp(x[2]) for k in ("주일예배", "주일오전예배", "성탄예배"))
             ]
         except Exception as ex:
             print(f"warn: channel {channel_id} fetch failed: {ex}", file=sys.stderr)
@@ -226,7 +226,8 @@ def main():
         match_text = html.unescape(m_match.group(1)) if m_match else ""
         sermon_date = html.unescape(m_date.group(1)) if m_date else ""
         res = fetch_sermon_video(CHANNEL_ID, pid, match_text=match_text, sermon_date=sermon_date)
-        if res:
+        # 같은 전체예배 영상이면 손으로 넣은 설교 시작 시각(&t=)을 지우지 않음
+        if res and not ("&list=" not in res[2] and f"v={res[0]}&amp;t=" in tag):
             updated = update_button_href(updated, "SERMON_BTN", res[2])
             print(f"sermon -> {res[0]} ({res[1]})")
 
